@@ -1,0 +1,205 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Luna Blending Drill</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Fredoka:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#fbf6ee; --card:#ffffff; --fg:#2b2a33; --muted:#6b6878; --line:#e6dccb;
+  --accent:#2f7d6d; --accent-ink:#ffffff; --nonsense:#b4476b; --nonsense-bg:#fbe4ec;
+  --chunk:#d9efe9; --chunk-ink:#1f5a4e; --vowel:#d9480f; --lit:#fff2c2; --sweep:#e8a317; --shadow:0 6px 24px rgba(60,40,10,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1b1a22; --card:#26252f; --fg:#f2eee6; --muted:#a8a4b5; --line:#3a3948;
+    --accent:#6cc3b0; --accent-ink:#10231f; --nonsense:#f19ab8; --nonsense-bg:#44222f;
+    --chunk:#25433d; --chunk-ink:#bfeade; --vowel:#ff9a5c; --lit:#5a4a14; --sweep:#f2c14e; --shadow:0 6px 24px rgba(0,0,0,.35); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1b1a22; --card:#26252f; --fg:#f2eee6; --muted:#a8a4b5; --line:#3a3948;
+  --accent:#6cc3b0; --accent-ink:#10231f; --nonsense:#f19ab8; --nonsense-bg:#44222f;
+  --chunk:#25433d; --chunk-ink:#bfeade; --vowel:#ff9a5c; --lit:#5a4a14; --sweep:#f2c14e; --shadow:0 6px 24px rgba(0,0,0,.35); color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:"Nunito",system-ui,sans-serif;font-size:16px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-family:"Fredoka",sans-serif;font-weight:600;font-size:1.7rem;margin:0 0 2px}
+.sub{color:var(--muted);margin:0 0 18px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tab{border:2px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:8px 14px;
+  font:700 .95rem "Nunito",sans-serif;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--muted);margin-bottom:16px;min-height:2.6em}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);
+  padding:28px 16px;text-align:center;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.word-wrap{position:relative;display:inline-block;max-width:100%;padding-bottom:18px}
+.word{font-family:"Fredoka",sans-serif;font-weight:600;font-size:clamp(2.2rem,11vw,5.2rem);line-height:1.1;letter-spacing:.02em;
+  display:flex;flex-wrap:nowrap;justify-content:center;gap:10px;min-width:0;transition:gap .5s ease}
+.chunk{padding:2px .22em;border-radius:14px;background:var(--chunk);color:var(--chunk-ink);transition:background .25s,padding .5s,border-radius .5s}
+.chunk.lit{background:var(--lit)}
+.v{color:var(--vowel)}
+.word.merged{gap:0}
+.word.merged .chunk{background:transparent;padding:2px 0;border-radius:0}
+.sweep{position:absolute;left:0;bottom:2px;height:8px;width:0;border-radius:6px;background:var(--sweep);opacity:0}
+.sweep.on{opacity:1}
+.pill{display:inline-block;font-weight:800;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 12px}
+.pill.ns{background:var(--nonsense-bg);color:var(--nonsense)}
+.pill.real{background:var(--chunk);color:var(--chunk-ink)}
+.note{color:var(--muted);min-height:1.4em}
+.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.btn{border:2px solid var(--accent);background:var(--card);color:var(--accent);border-radius:12px;padding:10px 18px;font:800 1rem "Nunito",sans-serif;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.count{text-align:center;color:var(--muted);margin-top:10px}
+.list{display:none;margin-top:18px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.list.on{display:grid}
+.li .v{color:var(--vowel)}
+.li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:600 1.3rem "Fredoka",sans-serif;min-width:0;overflow-wrap:anywhere}
+.li.ns{border-color:var(--nonsense);background:var(--nonsense-bg)}
+.li small{display:block;font:700 .7rem "Nunito",sans-serif;color:var(--muted);letter-spacing:.05em}
+</style>
+
+<div class="wrap">
+  <h1>Luna Blending Drill</h1>
+  <p class="sub">Level 2 review: nasal blends, -tch, -ful/-less, suffix mixes, and the 1-1-1 rule. Say each sound out loud. Then press Blend it: the line moves across and the sounds blend into the word. Vowels are orange.</p>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="rule" id="rule"></div>
+  <div class="stage" id="stage" aria-live="polite">
+    <div class="word-wrap"><div class="word" id="word"></div><div class="sweep" id="sweep"></div></div>
+    <div><span class="pill" id="pill"></span></div>
+    <div class="note" id="note"></div>
+  </div>
+  <div class="count" id="count"></div>
+  <div class="controls">
+    <button class="btn" id="prev">Back</button>
+    <button class="btn primary" id="blend">Blend it</button>
+    <button class="btn" id="next">Next word</button>
+    <button class="btn" id="shuffle">Shuffle</button>
+    <button class="btn" id="listBtn" aria-pressed="false">Show list</button>
+  </div>
+  <div class="list" id="list"></div>
+</div>
+
+<script>
+// parts = how the word splits into sounds (see segChunks below; blends are always separated). ns = nonsense word. note = tutor reminder.
+const GROUPS = [
+ {name:"Nasal blends", rule:"ng and nk: the sounds are glued together and come out through the nose.", items:[
+  {w:"slunk",p:["sl","unk"]},{w:"sling",p:["sl","ing"]},{w:"prank",p:["pr","ank"]},{w:"drink",p:["dr","ink"]},
+  {w:"strong",p:["str","ong"]},{w:"stung",p:["st","ung"]},{w:"blank",p:["bl","ank"]},{w:"swing",p:["sw","ing"]},
+  {w:"twank",p:["tw","ank"],ns:1},{w:"brunk",p:["br","unk"],ns:1},{w:"snong",p:["sn","ong"],ns:1},{w:"clink",p:["cl","ink"]},{w:"vank",p:["v","ank"],ns:1},{w:"spring",p:["spr","ing"]}]},
+ {name:"-tch", rule:"A short vowel right before /ch/ in a one-syllable word: spell it tch.", items:[
+  {w:"patch",p:["p","a","tch"]},{w:"fetch",p:["f","e","tch"]},{w:"stitch",p:["st","i","tch"]},{w:"hutch",p:["h","u","tch"]},
+  {w:"snatch",p:["sn","a","tch"]},{w:"botch",p:["b","o","tch"]},{w:"latch",p:["l","a","tch"]},{w:"witch",p:["w","i","tch"]},
+  {w:"fatch",p:["f","a","tch"],ns:1},{w:"metch",p:["m","e","tch"],ns:1},{w:"zitch",p:["z","i","tch"],ns:1},{w:"blutch",p:["bl","u","tch"],ns:1},{w:"crutch",p:["cr","u","tch"]},{w:"jotch",p:["j","o","tch"],ns:1}]},
+ {name:"-ful / -less", rule:"-ful and -less start with a consonant, so we do NOT double the last letter before them.", items:[
+  {w:"harmful",p:["harm","ful"]},{w:"hopeless",p:["hope","less"]},{w:"zestful",p:["zest","ful"]},{w:"helpless",p:["help","less"]},
+  {w:"handful",p:["hand","ful"]},{w:"inkless",p:["ink","less"]},{w:"matchless",p:["match","less"]},{w:"lungful",p:["lung","ful"]},
+  {w:"wingless",p:["wing","less"]},{w:"thankful",p:["thank","ful"]},
+  {w:"snubful",p:["snub","ful"],ns:1},{w:"frimpless",p:["frimp","less"],ns:1},{w:"tatchful",p:["tatch","ful"],ns:1},{w:"plonkless",p:["plonk","less"],ns:1}]},
+ {name:"Suffix mix", rule:"Blend + suffix: find the base word first, then add the suffix.", items:[
+  {w:"bumping",p:["bump","ing"]},{w:"mildest",p:["mild","est"]},{w:"longest",p:["long","est"]},{w:"banked",p:["bank","ed"]},
+  {w:"drinking",p:["drink","ing"]},{w:"stitched",p:["stitch","ed"]},{w:"jumping",p:["jump","ing"]},{w:"strongest",p:["strong","est"]},
+  {w:"twanking",p:["twank","ing"],ns:1},{w:"brunked",p:["brunk","ed"],ns:1},{w:"pitchful",p:["pitch","ful"],ns:1},{w:"snongest",p:["snong","est"],ns:1},{w:"fetching",p:["fetch","ing"]}]},
+ {name:"1-1-1 rule", rule:"1 syllable, 1 vowel, 1 consonant at the end + a vowel suffix: DOUBLE. If it fails any test, don't.", items:[
+  {w:"sitting",p:["sit","t","ing"],note:"Double: sit is 1-1-1."},{w:"slipping",p:["slip","p","ing"],note:"Double: slip is 1-1-1."},
+  {w:"dropped",p:["drop","p","ed"],note:"Double: drop is 1-1-1."},{w:"hugged",p:["hug","g","ed"],note:"Double: hug is 1-1-1."},
+  {w:"tapping",p:["tap","p","ing"],note:"Double: tap is 1-1-1."},{w:"snapped",p:["snap","p","ed"],note:"Double: snap is 1-1-1."},
+  {w:"trimmer",p:["trim","m","er"],note:"Double: trim is 1-1-1."},{w:"saddest",p:["sad","d","est"],note:"Double: sad is 1-1-1."},
+  {w:"helping",p:["help","ing"],note:"Don't double: help ends in two consonants."},{w:"jumped",p:["jump","ed"],note:"Don't double: jump ends in two consonants."},
+  {w:"zupping",p:["zup","p","ing"],ns:1,note:"Nonsense. Double: zup is 1-1-1."},{w:"plammed",p:["plam","m","ed"],ns:1,note:"Nonsense. Double: plam is 1-1-1."},
+  {w:"frimping",p:["frimp","ing"],ns:1,note:"Nonsense. Don't double: frimp ends in two consonants."},{w:"vutting",p:["vut","t","ing"],ns:1,note:"Nonsense. Double: vut is 1-1-1."}]}
+];
+// Split every chunk into single sounds. Consonant blends are always separate (s | l, not sl).
+// Kept together as one sound: sh, ch, th, ck, tch, dge, ng, nk, ar, and whole suffixes. In the nasal-blend tab the
+// vowel + ng/nk stays as one unit (ank, ink, ung) because the nasal sound glues to the vowel.
+const SUF=new Set(["ful","less","est","ing","ed","er"]);
+const UNITS=["tch","dge","sh","ch","th","ck","ng","nk","ar","wh","qu"];
+function seg(c){const out=[];let k=0;while(k<c.length){const u=UNITS.find(x=>c.startsWith(x,k));if(u){out.push(u);k+=u.length}else{out.push(c[k]);k++}}return out}
+function segChunks(chunks,nasalTab){
+  const out=[];
+  chunks.forEach((c,idx)=>{
+    if(SUF.has(c)&&!(nasalTab&&idx===chunks.length-1&&chunks.length===2&&c==="ing")&&idx>0){out.push(c);return}
+    const m=nasalTab&&c.match(/^(.*?)(ang|ank|ing|ink|ong|onk|ung|unk)$/);
+    if(m){seg(m[1]).forEach(x=>out.push(x));out.push(m[2]);return}
+    seg(c).forEach(x=>out.push(x));
+  });
+  return out;
+}
+GROUPS.forEach((gr,gi)=>gr.items.forEach(it=>{it.p=segChunks(it.p,gi===0)}));
+let g=0,i=0,order=[],showSplit=false,showList=false;
+const $=id=>document.getElementById(id);
+function cur(){return GROUPS[g].items[order[i]]}
+function reorder(shuffle){
+  order=GROUPS[g].items.map((_,k)=>k);
+  if(shuffle){for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]]}}
+  i=0;
+}
+function renderTabs(){
+  $("tabs").innerHTML="";
+  GROUPS.forEach((gr,k)=>{
+    const b=document.createElement("button");b.className="tab";b.role="tab";b.textContent=gr.name;
+    b.setAttribute("aria-selected",k===g);b.onclick=()=>{g=k;reorder(false);$("blend").textContent="Blend it";render(true)};
+    $("tabs").appendChild(b);
+  });
+}
+const VOW=new Set("aeiouAEIOU");
+function letters(str){return [...str].map(ch=>VOW.has(ch)?'<span class="v">'+ch+'</span>':ch).join("")}
+let anim=null;
+function renderWord(){
+  if(anim){cancelAnimationFrame(anim);anim=null}
+  const it=cur(),el=$("word");el.innerHTML="";el.classList.remove("merged");
+  it.p.forEach(c=>{const sp=document.createElement("span");sp.className="chunk";sp.innerHTML=letters(c);el.appendChild(sp)});
+  const sw=$("sweep");sw.classList.remove("on");sw.style.width="0";
+  const pill=$("pill");pill.className="pill "+(it.ns?"ns":"real");pill.textContent=it.ns?"Nonsense word":"Real word";
+  $("note").textContent=it.note||"Say each sound. Then blend as the line moves.";
+  $("count").textContent=(i+1)+" of "+order.length;
+  $("blend").disabled=false;
+}
+function blend(){
+  if(anim)return;
+  const el=$("word"),sw=$("sweep"),chunks=[...el.querySelectorAll(".chunk")];
+  if(el.classList.contains("merged")){renderWord();return}
+  const wrap=el.parentElement,total=el.getBoundingClientRect().width,left=el.getBoundingClientRect().left-wrap.getBoundingClientRect().left;
+  sw.style.left=left+"px";sw.classList.add("on");
+  const rects=chunks.map(c=>{const r=c.getBoundingClientRect(),w=el.getBoundingClientRect();return {l:r.left-w.left,r:r.right-w.left}});
+  const dur=Math.max(1800,chunks.length*600),t0=performance.now();
+  $("blend").disabled=true;
+  function step(t){
+    const k=Math.min(1,(t-t0)/dur),x=k*total;
+    sw.style.width=x+"px";
+    chunks.forEach((c,n)=>c.classList.toggle("lit",x>=rects[n].l&&x<=rects[n].r+8));
+    if(k<1){anim=requestAnimationFrame(step)}
+    else{
+      anim=null;chunks.forEach(c=>c.classList.remove("lit"));
+      el.classList.add("merged");
+      setTimeout(()=>{sw.classList.remove("on");sw.style.width="0"},500);
+      $("blend").disabled=false;$("blend").textContent="Reset";
+    }
+  }
+  anim=requestAnimationFrame(step);
+}
+function renderList(){
+  const l=$("list");l.innerHTML="";
+  GROUPS[g].items.forEach(it=>{
+    const d=document.createElement("div");d.className="li"+(it.ns?" ns":"");
+    d.innerHTML="<small>"+(it.ns?"NONSENSE":"REAL")+"</small>"+it.p.map(letters).join(" · ");
+    l.appendChild(d);
+  });
+  l.classList.toggle("on",showList);
+}
+function render(tabs){
+  if(tabs)renderTabs();
+  $("rule").textContent=GROUPS[g].rule;
+  renderWord();renderList();
+}
+$("next").onclick=()=>{i=(i+1)%order.length;$("blend").textContent="Blend it";renderWord()};
+$("prev").onclick=()=>{i=(i-1+order.length)%order.length;$("blend").textContent="Blend it";renderWord()};
+$("blend").onclick=()=>{if($("word").classList.contains("merged")){$("blend").textContent="Blend it";renderWord()}else blend()};
+$("shuffle").onclick=()=>{reorder(true);$("blend").textContent="Blend it";renderWord()};
+$("listBtn").onclick=e=>{showList=!showList;e.target.setAttribute("aria-pressed",showList);e.target.textContent=showList?"Hide list":"Show list";renderList()};
+document.addEventListener("keydown",e=>{if(e.key==="ArrowRight")$("next").click();if(e.key===" "){e.preventDefault();$("blend").click()}if(e.key==="ArrowLeft")$("prev").click()});
+reorder(false);render(true);
+</script>
+
+</body></html>
